@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VenomKey Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root {
+            --bg: #070b14;
+            --bg-card: rgba(14, 22, 44, 0.9);
+            --bg-input: rgba(255,255,255,0.04);
+            --text: #edf2ff;
+            --text2: #94a3b8;
+            --text3: #4a5a8a;
+            --border: rgba(0, 255, 135, 0.08);
+            --green: #00ff87;
+            --cyan: #00f0ff;
+            --purple: #8b5cf6;
+            --gradient: linear-gradient(135deg, #00ff87, #00f0ff);
+            --shadow: 0 8px 32px rgba(0,0,0,0.5);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: all 0.3s ease;
+            --font: 'Inter', -apple-system, sans-serif;
+        }
+        html, body { 
+            background: var(--bg); 
+            color: var(--text); 
+            font-family: var(--font); 
+            -webkit-font-smoothing: antialiased; 
+            min-height: 100vh; 
+        }
+        ::-webkit-scrollbar { width: 0; background: transparent; }
+        * { scrollbar-width: none; }
+
+        .app { max-width: 480px; margin: 0 auto; padding: 16px; min-height: 100vh; }
+
+        /* Topbar */
+        .topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 0 16px; border-bottom: 0.5px solid var(--border); margin-bottom: 16px; }
+        .topbar-left { display: flex; align-items: center; gap: 12px; }
+        .topbar-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--gradient); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; color: #000; }
+        .topbar-title { font-size: 1rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .topbar-sub { font-size: 0.4rem; color: var(--text3); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; }
+        .topbar-badge { background: rgba(0, 255, 135, 0.12); color: var(--green); font-size: 0.4rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; border: 0.5px solid var(--green); animation: pulseBadge 2s ease-in-out infinite; }
+        @keyframes pulseBadge { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        /* Balance Card */
+        .balance-card {
+            background: var(--gradient);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+            text-align: center;
+            color: #000;
+        }
+        .balance-card .label { font-size: 0.55rem; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; opacity: 0.7; }
+        .balance-card .amount { font-size: 2.2rem; font-weight: 900; margin-top: 2px; }
+        .balance-card .sub { font-size: 0.5rem; opacity: 0.6; margin-top: 2px; }
+
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+        .stat { background: var(--bg-card); backdrop-filter: blur(14px); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 14px 8px; text-align: center; }
+        .stat .n { font-size: 1.1rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat .l { font-size: 0.4rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-top: 2px; }
+
+        /* Card */
+        .card { background: var(--bg-card); backdrop-filter: blur(14px); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+        .card-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 2px; display: flex; align-items: center; gap: 8px; }
+        .card-title i { color: var(--green); }
+        .card-sub { font-size: 0.55rem; color: var(--text2); margin-bottom: 12px; font-weight: 500; }
+
+        /* Package Grid */
+        .pkg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .pkg-btn { background: var(--bg-input); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 8px; text-align: center; cursor: pointer; transition: var(--transition); color: var(--text); font-family: var(--font); font-size: 0.6rem; font-weight: 600; }
+        .pkg-btn:active { transform: scale(0.95); background: rgba(0, 255, 135, 0.05); border-color: var(--green); }
+        .pkg-btn .price { color: var(--green); font-weight: 700; margin-top: 2px; font-size: 0.5rem; }
+        .pkg-btn .stock { color: var(--text3); font-size: 0.4rem; margin-top: 2px; }
+        .pkg-btn.active { border-color: var(--green); background: rgba(0, 255, 135, 0.05); }
+
+        /* Generate Button */
+        .btn-generate {
+            width: 100%; padding: 14px; 
+            background: var(--gradient); color: #000; 
+            border: none; border-radius: var(--radius-sm); 
+            font-size: 0.8rem; font-weight: 700; 
+            cursor: pointer; transition: var(--transition);
+            font-family: var(--font);
+            margin-top: 12px;
+        }
+        .btn-generate:active { transform: scale(0.97); }
+        .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Key List */
+        .key-list { max-height: 200px; overflow-y: auto; }
+        .key-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 0.5px solid var(--border); font-size: 0.6rem; }
+        .key-item .key { font-family: monospace; color: var(--green); }
+        .key-item .pkg { color: var(--text2); font-size: 0.5rem; }
+        .key-item .time { color: var(--text3); font-size: 0.45rem; }
+
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 999; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); border-radius: var(--radius-sm); padding: 10px 20px; border: 0.5px solid var(--border); display: none; align-items: center; gap: 10px; max-width: 90%; }
+        .toast.show { display: flex; }
+        .toast .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+        .toast .msg { font-size: 0.55rem; color: var(--text); }
+
+        @media (max-width: 420px) {
+            .balance-card .amount { font-size: 1.6rem; }
+            .pkg-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <div class="topbar-icon">VK</div>
+            <div>
+                <div class="topbar-title">VENOM KEY</div>
+                <div class="topbar-sub">Panel • v2.0</div>
+            </div>
+        </div>
+        <div class="topbar-badge">● Live</div>
+    </div>
+
+    <!-- Balance -->
+    <div class="balance-card">
+        <div class="label">Total Saldo</div>
+        <div class="amount" id="balanceDisplay">$0</div>
+        <div class="sub">Unlimited keys available</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat"><div class="n" id="totalGen">0</div><div class="l">Generated</div></div>
+        <div class="stat"><div class="n" id="totalStock">0</div><div class="l">In Stock</div></div>
+        <div class="stat"><div class="n" id="lastGen">-</div><div class="l">Last Key</div></div>
+    </div>
+
+    <!-- Generate -->
+    <div class="card">
+        <div class="card-title"><i class="fas fa-plus-circle"></i> Generate Key</div>
+        <div class="card-sub">Select package and generate keys instantly</div>
+
+        <div class="pkg-grid" id="pkgGrid">
+            <button class="pkg-btn active" data-pkg="2Hours">2 Hours <div class="price">₹10</div><div class="stock" id="stock-2Hours">0</div></button>
+            <button class="pkg-btn" data-pkg="5Hours">5 Hours <div class="price">₹20</div><div class="stock" id="stock-5Hours">0</div></button>
+            <button class="pkg-btn" data-pkg="12Hours">12 Hours <div class="price">₹50</div><div class="stock" id="stock-12Hours">0</div></button>
+            <button class="pkg-btn" data-pkg="1Day">1 Day <div class="price">₹80</div><div class="stock" id="stock-1Day">0</div></button>
+            <button class="pkg-btn" data-pkg="3Days">3 Days <div class="price">₹150</div><div class="stock" id="stock-3Days">0</div></button>
+            <button class="pkg-btn" data-pkg="7Days">7 Days <div class="price">₹250</div><div class="stock" id="stock-7Days">0</div></button>
+            <button class="pkg-btn" data-pkg="14Days">14 Days <div class="price">₹350</div><div class="stock" id="stock-14Days">0</div></button>
+            <button class="pkg-btn" data-pkg="30Days">30 Days <div class="price">₹500</div><div class="stock" id="stock-30Days">0</div></button>
+        </div>
+
+        <button class="btn-generate" id="genBtn">⚡ Generate Key</button>
+        <div style="text-align:center;margin-top:6px;font-size:0.45rem;color:var(--text3);">Generates 1 key at a time</div>
+    </div>
+
+    <!-- Recent Keys -->
+    <div class="card">
+        <div class="card-title"><i class="fas fa-history"></i> Recent Keys</div>
+        <div class="card-sub">Last 10 generated keys</div>
+        <div class="key-list" id="keyList">
+            <div style="text-align:center;color:var(--text3);font-size:0.55rem;padding:10px;">No keys generated yet</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+    <span class="dot"></span>
+    <span class="msg" id="toastMsg">Ready</span>
+</div>
+
+<script>
+    let selectedPkg = '2Hours';
+
+    // ============================================================
+    // PACKAGE SELECTION
+    // ============================================================
+    document.querySelectorAll('.pkg-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.pkg-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            selectedPkg = this.dataset.pkg;
+        });
+    });
+
+    // ============================================================
+    // LOAD DATA
+    // ============================================================
+    async function loadStats() {
+        try {
+            const res = await fetch('/api/stats');
+            const data = await res.json();
+            if (data.success) {
+                const s = data.stats;
+                document.getElementById('balanceDisplay').textContent = '$' + (s.balance || 0).toLocaleString();
+                document.getElementById('totalGen').textContent = s.totalGenerated || 0;
+                document.getElementById('totalStock').textContent = s.totalStock || 0;
+                if (s.lastGenerated) {
+                    document.getElementById('lastGen').textContent = new Date(s.lastGenerated).toLocaleDateString();
+                }
+                // Update stock counts
+                s.keysByPackage.forEach(p => {
+                    const el = document.getElementById('stock-' + p.package);
+                    if (el) el.textContent = p.count;
+                });
+            }
+        } catch (e) {
+            console.error('Stats error:', e);
+        }
+    }
+
+    async function loadRecentKeys() {
+        try {
+            const res = await fetch('/api/keys/recent?limit=10');
+            const data = await res.json();
+            const container = document.getElementById('keyList');
+            if (data.success && data.keys.length > 0) {
+                container.innerHTML = data.keys.map(k => `
+                    <div class="key-item">
+                        <span class="key">${k.key}</span>
+                        <span class="pkg">${k.package}</span>
+                        <span class="time">${new Date(k.generatedAt).toLocaleDateString()}</span>
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = `<div style="text-align:center;color:var(--text3);font-size:0.55rem;padding:10px;">No keys generated yet</div>`;
+            }
+        } catch (e) {
+            console.error('Keys error:', e);
+        }
+    }
+
+    // ============================================================
+    // GENERATE KEY
+    // ============================================================
+    document.getElementById('genBtn').addEventListener('click', async function() {
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = '⏳ Generating...';
+        
+        try {
+            const res = await fetch('/api/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ packageId: selectedPkg, count: 1 })
+            });
+            const data = await res.json();
+            
+            if (data.success && data.keys.length > 0) {
+                showToast(`✅ Key generated: ${data.keys[0]}`);
+                loadStats();
+                loadRecentKeys();
+            } else {
+                showToast('❌ Failed to generate key: ' + (data.error || 'Unknown error'));
+            }
+        } catch (e) {
+            showToast('❌ Error: ' + e.message);
+        }
+        
+        btn.disabled = false;
+        btn.textContent = '⚡ Generate Key';
+    });
+
+    // ============================================================
+    // TOAST
+    // ============================================================
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const msgEl = document.getElementById('toastMsg');
+        msgEl.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // ============================================================
+    // AUTO REFRESH
+    // ============================================================
+    loadStats();
+    loadRecentKeys();
+    setInterval(loadStats, 10000);
+
+    console.log('🚀 VenomKey Panel loaded');
+</script>
+
+</body>
+</html>
